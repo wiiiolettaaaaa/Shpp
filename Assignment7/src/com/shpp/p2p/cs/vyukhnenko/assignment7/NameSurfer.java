@@ -78,6 +78,8 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
                     this.graphImage.addEntry(entry);
                     graphImage.update();
                     nameOfPerson.setText("");
+                }else{
+                    nameOfPerson.setText("Nothing found. Delete this text and try again");
                 }
             }
         }else if(cmd.equals("Clear")){
