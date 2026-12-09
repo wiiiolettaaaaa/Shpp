@@ -46,7 +46,7 @@ public class NameSurferGraph extends GCanvas
      * simply stores the entry; the graph is drawn by calling update.
      */
     public void addEntry(NameSurferEntry entry) {
-        if (entry != null) {
+        if (entry != null && !names.contains(entry)) {
             names.add(entry);
         }
     }
@@ -62,27 +62,14 @@ public class NameSurferGraph extends GCanvas
     public void update() {
         removeAll();
 
-        for (int i = 0, num = 0; i < NDECADES; i++, num += 10) {
-            int x = (int) (((double) getWidth() / NDECADES) * i);
-            GLine verticalLine = new GLine(x, 0, x, getHeight());
-            verticalLine.setColor(Color.BLACK);
-            add(verticalLine);
+        paintVerticalLine();
+        paintHorizontalLine();
+        displayGraphic();
 
-            int nextDec = START_DECADE + num;
+    }
 
-            GLabel decadeNum = new GLabel(String.valueOf(nextDec));
-            decadeNum.setLocation(x, getHeight() - GRAPH_MARGIN_SIZE / 4.0);
-            add(decadeNum);
-
-        }
-
-        for (int i = 0, y = GRAPH_MARGIN_SIZE; i < 2; i++, y += getHeight() - (2 * GRAPH_MARGIN_SIZE)) {
-            GLine horizontalLine = new GLine(0, y, getWidth(), y);
-            horizontalLine.setColor(Color.BLACK);
-            add(horizontalLine);
-        }
-
-        Color[] colors = {Color.BLACK, Color.RED, Color.BLUE, Color.MAGENTA};
+    private void displayGraphic() {
+        Color[] colors = {Color.BLUE, Color.RED, Color.MAGENTA, Color.BLACK};
 
         for (int i = 0; i < names.size(); i++) {
             NameSurferEntry currentName = names.get(i);
@@ -99,7 +86,10 @@ public class NameSurferGraph extends GCanvas
 
                 if (currentName.getRank(v) != 0) {
                     createCurrentDecadeLine((int) x1, y1, (int) x2, y2, colorForCurrentName);
-                    createNameAndRankLabel(name + " " + currentName.getRank(v), (int) x1, y1, colorForCurrentName);
+                    createNameAndRankLabel(name + " " + currentName.getRank(v),
+                            (int) x1,
+                            y1,
+                            colorForCurrentName);
 
                 } else {
                     createCurrentDecadeLine((int) x1, y1, (int) x2, y2, colorForCurrentName);
@@ -107,15 +97,58 @@ public class NameSurferGraph extends GCanvas
                 }
             }
             if (currentName.getRank(NDECADES - 1) != 0) {
-                createNameAndRankLabel(name + " " + currentName.getRank(NDECADES - 1), (int) (((double) getWidth() / NDECADES) * (NDECADES - 1)), getYForRank(currentName.getRank(NDECADES - 1)), colorForCurrentName);
+                createNameAndRankLabel(name + " " + currentName.getRank(NDECADES - 1),
+                        (int) (((double) getWidth() / NDECADES) * (NDECADES - 1)),
+                        getYForRank(currentName.getRank(NDECADES - 1)),
+                        colorForCurrentName);
 
             } else {
-                createNameAndRankLabel(name + " *", (int) (((double) getWidth() / NDECADES) * (NDECADES - 1)), getYForRank(currentName.getRank(NDECADES - 1)), colorForCurrentName);
+                createNameAndRankLabel(name + " *",
+                        (int) (((double) getWidth() / NDECADES) * (NDECADES - 1)),
+                        getYForRank(currentName.getRank(NDECADES - 1)),
+                        colorForCurrentName);
             }
 
         }
     }
 
+
+    /**
+     * Additional method for printing horizontal line
+     */
+    private void paintHorizontalLine() {
+        for (int i = 0, y = GRAPH_MARGIN_SIZE; i < 2; i++, y += getHeight() - (2 * GRAPH_MARGIN_SIZE)) {
+            GLine horizontalLine = new GLine(0, y, getWidth(), y);
+            horizontalLine.setColor(Color.BLACK);
+            add(horizontalLine);
+        }
+    }
+
+    /**
+     * Additional method for printing vertical line
+     */
+    private void paintVerticalLine() {
+        for (int i = 0, num = 0; i < NDECADES; i++, num += 10) {
+            int x = (int) (((double) getWidth() / NDECADES) * i);
+            GLine verticalLine = new GLine(x, 0, x, getHeight());
+            verticalLine.setColor(Color.BLACK);
+            add(verticalLine);
+
+            int nextDec = START_DECADE + num;
+
+            GLabel decadeNum = new GLabel(String.valueOf(nextDec));
+            decadeNum.setLocation(x, getHeight() - GRAPH_MARGIN_SIZE / 4.0);
+            add(decadeNum);
+
+        }
+    }
+
+    /**
+     * Finds coordinate y for labels
+     *
+     * @param rank: rank of current decade
+     * @return y coordinate
+     */
     private int getYForRank(int rank) {
         int graphHeight = getHeight() - 2 * GRAPH_MARGIN_SIZE;
         double divider = (double) MAX_RANK / graphHeight;

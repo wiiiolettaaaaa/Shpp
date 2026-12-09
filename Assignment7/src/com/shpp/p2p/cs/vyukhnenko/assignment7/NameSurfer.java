@@ -29,6 +29,17 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
      * and initializing the interactors at the top of the window.
      */
     public void init() {
+        try {
+            dataBase = new NameSurferDataBase(NAMES_DATA_FILE);
+        } catch (RuntimeException e) {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Database file not found!\nPlease check the file path:\n" + NAMES_DATA_FILE,
+                    "File Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
 
         JLabel beforeName = new JLabel("Name: ");
         add(beforeName, NORTH);
@@ -56,7 +67,7 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
 
     }
 
-	/* Method: actionPerformed(e) */
+    /* Method: actionPerformed(e) */
 
 
     /**
@@ -65,24 +76,24 @@ public class NameSurfer extends SimpleProgram implements NameSurferConstants {
      * button actions.
      */
     @Override
-    public void actionPerformed(ActionEvent e){
+    public void actionPerformed(ActionEvent e) {
         String cmd = e.getActionCommand();
 
-        if(cmd.equals("Graph") || e.getSource() == nameOfPerson){
+        if (cmd.equals("Graph") || e.getSource() == nameOfPerson) {
             String name = nameOfPerson.getText();
 
-            if(!name.isBlank()){
+            if (!name.isBlank()) {
                 NameSurferEntry entry = dataBase.findEntry(name);
 
-                if(entry != null) {
+                if (entry != null) {
                     this.graphImage.addEntry(entry);
                     graphImage.update();
                     nameOfPerson.setText("");
-                }else{
-                    nameOfPerson.setText("Nothing found. Delete this text and try again");
+                } else {
+                    JOptionPane.showMessageDialog(this, "Nothing found.");
                 }
             }
-        }else if(cmd.equals("Clear")){
+        } else if (cmd.equals("Clear")) {
             this.graphImage.clear();
             graphImage.update();
             nameOfPerson.setText("");

@@ -12,11 +12,13 @@ package com.shpp.p2p.cs.vyukhnenko.assignment7;
  */
 
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Locale;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class NameSurferDataBase implements NameSurferConstants {
     private final HashMap<String , NameSurferEntry> dataFromFile = new HashMap<>();
@@ -31,18 +33,29 @@ public class NameSurferDataBase implements NameSurferConstants {
      * occurs as the file is being read.
      */
     public NameSurferDataBase(String filename) {
-        if(filename != null){
-            try (BufferedReader br = new BufferedReader(new FileReader(filename))){
-                String line;
-                while ((line = br.readLine()) != null) {
-                    if (line.isBlank()) continue;
-                    NameSurferEntry nse = new NameSurferEntry(line);
-                    String nameNormalized = nse.getName().toLowerCase(Locale.ROOT);
-                    dataFromFile.put(nameNormalized, nse);
-                }
-            } catch (IOException e) {
-                throw new RuntimeException("Error reading database file: " + filename, e);
+        if (filename == null || filename.isBlank()) {
+            throw new IllegalArgumentException("Filename cannot be empty");
+        }
+
+        Path path = Paths.get(filename);
+
+        if (!Files.exists(path)) {
+            throw new RuntimeException("Database file not found: " + filename);
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            String line;
+
+            while ((line = br.readLine()) != null) {
+                if (line.isBlank()) continue;
+
+                NameSurferEntry nse = new NameSurferEntry(line);
+                String nameNormalized = nse.getName().toLowerCase(Locale.ROOT);
+
+                dataFromFile.put(nameNormalized, nse);
             }
+        } catch (IOException e) {
+            throw new RuntimeException("Error reading database file: " + filename, e);
         }
     }
 
